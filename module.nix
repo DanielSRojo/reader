@@ -45,7 +45,7 @@ in
 
     schedule = lib.mkOption {
       type = lib.types.str;
-      default = "Sun 21:00";
+      default = "Sun 10:00";
       description = "systemd OnCalendar expression.";
     };
   };
