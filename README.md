@@ -8,7 +8,13 @@ nix run . --              # fetch over SSH, sync last 14 days
 nix run . -- --dry-run    # show what would change
 nix run . -- --overwrite  # always use the Kindle value
 nix run . -- --db file.sqlite3  # use a local copy instead of SSH
+nix run . -- --finished   # list finished books with start and finish dates
 ```
+
+`--finished` reads KOReader's per-book sidecars (`<book>.sdr/metadata.*.lua`):
+a book counts as finished when its status is "complete", and the finish date is
+when that status was set. The start date is the first page turn in the
+statistics DB, or `?` for books never read in KOReader.
 
 - Takes the higher of the note value and the Kindle value: a higher manual
   value (e.g. a physical book) is kept unless `--overwrite` is passed.
