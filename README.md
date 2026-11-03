@@ -1,6 +1,7 @@
 # reader
 
-Fills the `read:` field of Obsidian daily notes (`~/.obsidian/YYYY-MM-DD.md`)
+Fills the `read:` field of Obsidian daily notes
+(`~/.obsidian/Journal/YYYY/YYYY-MM-DD.md`, see `--note-format`)
 with reading time from KOReader's `statistics.sqlite3` on the Kindle.
 
 ```sh
@@ -33,7 +34,7 @@ reader.url = "git+file:///home/dsrojo/code/github.com/danielsrojo/reader";
 
 # home-manager
 imports = [ reader.homeManagerModules.default ];
-services.koreader-sync.enable = true;  # options: host, port, vault, days, schedule
+services.koreader-sync.enable = true;  # options: host, port, vault, noteFormat, days, schedule
 ```
 
 Only committed changes reach the consumer, after `nix flake update reader`.

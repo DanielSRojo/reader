@@ -34,7 +34,13 @@ in
       type = lib.types.str;
       default = "${config.home.homeDirectory}/.obsidian";
       defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.obsidian"'';
-      description = "Obsidian vault holding the YYYY-MM-DD.md daily notes.";
+      description = "Obsidian vault holding the daily notes.";
+    };
+
+    noteFormat = lib.mkOption {
+      type = lib.types.str;
+      default = "Journal/%Y/%Y-%m-%d";
+      description = "Daily note path inside the vault, as a chrono format string, without `.md`.";
     };
 
     days = lib.mkOption {
@@ -67,6 +73,8 @@ in
           (toString cfg.port)
           "--vault"
           cfg.vault
+          "--note-format"
+          cfg.noteFormat
           "--days"
           (toString cfg.days)
         ];

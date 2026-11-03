@@ -2,7 +2,7 @@
 //!
 //! Fetches statistics.sqlite3 from the Kindle over SSH, sums reading time per
 //! local day, and fills the `read:` frontmatter field of each daily note
-//! (`<vault>/YYYY-MM-DD.md`) with "N minutes".
+//! (`<vault>/Journal/YYYY/YYYY-MM-DD.md` by default) with "N minutes".
 
 use std::{
     collections::{BTreeMap, HashMap},
@@ -30,6 +30,9 @@ struct Args {
     /// Obsidian vault holding the daily notes [default: ~/.obsidian]
     #[arg(long)]
     vault: Option<PathBuf>,
+    /// Daily note path inside the vault, as a chrono format, without `.md`
+    #[arg(long, default_value = "Journal/%Y/%Y-%m-%d")]
+    note_format: String,
     /// Where the fetched DB is stored [default: ~/.cache/koreader-sync/statistics.sqlite3]
     #[arg(long)]
     cache: Option<PathBuf>,
@@ -362,7 +365,8 @@ fn main() -> Result<()> {
     }
 
     for (day, minutes) in &stats {
-        let note = vault.join(format!("{day}.md"));
+        let date = NaiveDate::parse_from_str(day, "%Y-%m-%d")?;
+        let note = vault.join(format!("{}.md", date.format(&args.note_format)));
         let status = if !note.exists() {
             "note missing, skipped".to_string()
         } else {
