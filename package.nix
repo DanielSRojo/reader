@@ -3,6 +3,8 @@
   rustPlatform,
   makeWrapper,
   openssh,
+  pkg-config,
+  sqlite,
 }:
 
 rustPlatform.buildRustPackage {
@@ -20,7 +22,13 @@ rustPlatform.buildRustPackage {
 
   cargoLock.lockFile = ./Cargo.lock;
 
-  nativeBuildInputs = [ makeWrapper ];
+  # nixpkgs' cargo setup hook sets LIBSQLITE3_SYS_USE_PKG_CONFIG=1, which
+  # overrides rusqlite's `bundled` feature, so link against nixpkgs' sqlite.
+  nativeBuildInputs = [
+    makeWrapper
+    pkg-config
+  ];
+  buildInputs = [ sqlite ];
 
   # The DB is fetched by shelling out to ssh, so it has to be on PATH even under
   # a systemd unit's bare environment.
