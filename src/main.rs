@@ -40,7 +40,7 @@ struct Args {
     #[arg(long)]
     db: Option<PathBuf>,
     /// How many days back to sync
-    #[arg(long, default_value_t = 14)]
+    #[arg(long, default_value_t = 60)]
     days: u64,
     /// Replace values already in the notes instead of keeping or adding to them
     #[arg(long)]

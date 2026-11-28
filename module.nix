@@ -45,7 +45,7 @@ in
 
     days = lib.mkOption {
       type = lib.types.ints.positive;
-      default = 14;
+      default = 60;
       description = "How many days back each run syncs. Longer than the schedule interval, so a run missed while the Kindle sleeps loses nothing.";
     };
 

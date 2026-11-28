@@ -5,7 +5,7 @@ Fills the `read:` field of Obsidian daily notes
 with reading time from KOReader's `statistics.sqlite3` on the Kindle.
 
 ```sh
-nix run . --              # fetch over SSH, sync last 14 days
+nix run . --              # fetch over SSH, sync last 60 days
 nix run . -- --dry-run    # show what would change
 nix run . -- --overwrite  # always use the Kindle value
 nix run . -- --db file.sqlite3  # use a local copy instead of SSH
