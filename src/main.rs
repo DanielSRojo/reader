@@ -42,7 +42,7 @@ struct Args {
     /// How many days back to sync
     #[arg(long, default_value_t = 14)]
     days: u64,
-    /// Replace values already in the notes, even when they are higher
+    /// Replace values already in the notes instead of keeping or adding to them
     #[arg(long)]
     overwrite: bool,
     #[arg(long)]
@@ -236,6 +236,9 @@ fn minutes_per_day(db: &Path, since: NaiveDate) -> Result<BTreeMap<String, i64>>
 
 enum Outcome {
     Set(String),
+    /// The Kindle value was higher than the note's (e.g. paper reading), so
+    /// both were added together.
+    Added { note: String, total: String },
     Unchanged,
     /// The note already has a higher value (e.g. physical-book reading).
     KeptHigher(String),
@@ -288,8 +291,12 @@ fn parse_minutes(s: &str) -> Option<i64> {
 }
 
 /// Returns the new note text (if it changed) and what happened.
+///
+/// An existing note value is treated as paper reading: when the Kindle value
+/// is higher, the two are added; otherwise the note value is kept.
 fn set_read(text: &str, minutes: i64, overwrite: bool) -> (Option<String>, Outcome) {
-    let value = format!("{minutes} minutes");
+    let mut value = format!("{minutes} minutes");
+    let mut added_to = None;
     let Some(rest) = text.strip_prefix("---") else {
         return (None, Outcome::NoFrontmatter);
     };
@@ -313,7 +320,10 @@ fn set_read(text: &str, minutes: i64, overwrite: bool) -> (Option<String>, Outco
                     Some(m) if m >= minutes => {
                         return (None, Outcome::KeptHigher(current.to_string()));
                     }
-                    Some(_) => {}
+                    Some(m) => {
+                        value = format!("{} minutes", m + minutes);
+                        added_to = Some(current.to_string());
+                    }
                 }
             }
             lines.push(format!("read: {value}"));
@@ -325,7 +335,11 @@ fn set_read(text: &str, minutes: i64, overwrite: bool) -> (Option<String>, Outco
         lines.push(format!("read: {value}"));
     }
     let new = format!("---{}{}", lines.join("\n"), body);
-    (Some(new), Outcome::Set(value))
+    let outcome = match added_to {
+        Some(note) => Outcome::Added { note, total: value },
+        None => Outcome::Set(value),
+    };
+    (Some(new), outcome)
 }
 
 fn main() -> Result<()> {
@@ -377,6 +391,7 @@ fn main() -> Result<()> {
             }
             match outcome {
                 Outcome::Set(v) => format!("set {v}"),
+                Outcome::Added { note, total } => format!("added to '{note}', now {total}"),
                 Outcome::Unchanged => "unchanged".into(),
                 Outcome::KeptHigher(v) => format!("kept higher value '{v}'"),
                 Outcome::KeptUnparsed(v) => format!("kept unrecognized value '{v}'"),
@@ -404,9 +419,14 @@ mod tests {
     }
 
     #[test]
-    fn raises_lower_value() {
+    fn adds_to_lower_value() {
         let note = NOTE.replace("read:\n", "read: 15 minutes\n");
-        assert!(set_read(&note, 36, false).0.unwrap().contains("read: 36 minutes"));
+        let (new, outcome) = set_read(&note, 36, false);
+        assert!(new.unwrap().contains("read: 51 minutes"));
+        assert!(matches!(outcome, Outcome::Added { .. }));
+        // A re-run sees the sum, which is higher than the Kindle value.
+        let (new, _) = set_read(&note, 36, false);
+        assert!(matches!(set_read(&new.unwrap(), 36, false), (None, Outcome::KeptHigher(_))));
     }
 
     #[test]

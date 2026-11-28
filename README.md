@@ -17,8 +17,9 @@ a book counts as finished when its status is "complete", and the finish date is
 when that status was set. The start date is the first page turn in the
 statistics DB, or `?` for books never read in KOReader.
 
-- Takes the higher of the note value and the Kindle value: a higher manual
-  value (e.g. a physical book) is kept unless `--overwrite` is passed.
+- A value already in the note is treated as paper reading. If the Kindle value
+  is higher, the two are added together; otherwise the note value is kept.
+  `--overwrite` replaces it with the Kindle value instead.
 - Days without a daily note are skipped.
 - The Kindle needs Wi-Fi on and KOReader's SSH server running, with
   `~/.ssh/id_ed25519.pub` in `koreader/settings/SSH/authorized_keys`.
