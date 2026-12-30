@@ -21,7 +21,7 @@ in
 
     host = lib.mkOption {
       type = lib.types.str;
-      default = "192.168.0.17";
+      example = "192.168.0.17";
       description = "Address of the Kindle running KOReader's SSH server.";
     };
 

@@ -31,12 +31,12 @@ weekly user timer (Sundays 21:00, catches up if missed):
 
 ```nix
 # flake inputs
-reader.url = "git+file:///home/dsrojo/code/github.com/danielsrojo/reader";
+reader.url = "github:danielsrojo/reader";
 
 # home-manager
 imports = [ reader.homeManagerModules.default ];
-services.koreader-sync.enable = true;  # options: host, port, vault, noteFormat, days, schedule
+services.koreader-sync.enable = true;  # options: host (required), port, vault, noteFormat, days, schedule
 ```
 
-Only committed changes reach the consumer, after `nix flake update reader`.
+Only pushed changes reach the consumer, after `nix flake update reader`.
 Logs: `journalctl --user -u koreader-sync`.

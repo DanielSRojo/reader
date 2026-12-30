@@ -38,6 +38,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Sync KOReader reading time into Obsidian daily notes";
+    license = lib.licenses.mit;
     mainProgram = "koreader-sync";
   };
 }
